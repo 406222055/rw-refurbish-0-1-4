@@ -499,12 +499,8 @@ function quoteDialog(order) {
         if (selectedPartId) {
           const part = parts.find(p => p.id === selectedPartId);
           if (part) {
-            if (!itemName.value.trim()) {
-              itemName.value = part.name;
-            }
-            if (!itemCost.value || Number(itemCost.value) === 0) {
-              itemCost.value = part.unitCost;
-            }
+            itemName.value = part.name;
+            itemCost.value = part.unitCost;
           }
         }
       });
@@ -562,12 +558,8 @@ function quoteDialog(order) {
         if (selectedPartId) {
           const part = parts.find(p => p.id === selectedPartId);
           if (part) {
-            if (!newItemName.value.trim()) {
-              newItemName.value = part.name;
-            }
-            if (!newItemCost.value || Number(newItemCost.value) === 0) {
-              newItemCost.value = part.unitCost;
-            }
+            newItemName.value = part.name;
+            newItemCost.value = part.unitCost;
           }
         }
       });

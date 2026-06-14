@@ -6,9 +6,9 @@
       "name": "?????",
       "spec": "ThinkPad T14 ??",
       "brand": "Lenovo",
-      "unitCost": 999,
+      "unitCost": 888,
       "createdAt": "2026-06-10T00:00:00.000Z",
-      "updatedAt": "2026-06-14T11:06:55.568Z"
+      "updatedAt": "2026-06-14T11:25:02.688Z"
     },
     {
       "id": "part-demo-002",
@@ -69,7 +69,7 @@
       "priority": "urgent",
       "source": "门店回收",
       "createdAt": "2026-06-14T09:20:00.000Z",
-      "updatedAt": "2026-06-14T11:06:38.221Z",
+      "updatedAt": "2026-06-14T11:24:45.226Z",
       "customer": {
         "name": "林知远",
         "phone": "13800001111"
@@ -91,33 +91,33 @@
       "quote": {
         "items": [
           {
-            "id": "qi-36fdf8fa-237c-4c95-9055-aaedea8465e8",
+            "id": "qi-82978d8c-ebc7-40df-9f19-039484f772ff",
             "partId": "part-demo-001",
             "source": "library",
-            "name": "笔记本电池",
-            "cost": 260,
-            "price": 500,
+            "name": "???",
+            "cost": 999,
+            "price": 1500,
             "partSnapshot": {
               "id": "part-demo-001",
-              "supplier": "深圳恒信电子",
-              "name": "笔记本电池",
-              "spec": "ThinkPad T14 内置",
+              "supplier": "??????",
+              "name": "?????",
+              "spec": "ThinkPad T14 ??",
               "brand": "Lenovo",
-              "unitCost": 260
+              "unitCost": 999
             }
           },
           {
-            "id": "qi-fd7f1d49-1ecc-4751-a6e6-73ddd0eeedab",
+            "id": "qi-29e8c492-ab9d-4ed8-8926-97df15ea82c5",
             "partId": null,
             "source": "manual",
-            "name": "?????",
-            "cost": 50,
-            "price": 150,
+            "name": "???",
+            "cost": 9999,
+            "price": 200,
             "partSnapshot": null
           }
         ],
-        "costTotal": 310,
-        "priceTotal": 650,
+        "costTotal": 10998,
+        "priceTotal": 1700,
         "confirmed": false,
         "confirmedAt": null
       },

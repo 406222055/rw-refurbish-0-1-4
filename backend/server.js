@@ -308,9 +308,7 @@ function normalizeQuoteItems(store, items) {
           brand: part.brand,
           unitCost: part.unitCost
         };
-        if (!cost) {
-          cost = part.unitCost;
-        }
+        cost = part.unitCost;
         if (!name) {
           name = part.name;
         }
