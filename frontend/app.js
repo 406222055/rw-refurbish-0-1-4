@@ -12,6 +12,33 @@ const money = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0
 });
 
+const MONEY_MAX = 999999.99;
+const MONEY_DECIMALS = 2;
+
+function roundMoney(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  const factor = Math.pow(10, MONEY_DECIMALS);
+  return Math.round(num * factor) / factor;
+}
+
+function clampMoney(value, min = 0, max = MONEY_MAX) {
+  const num = roundMoney(value);
+  const minVal = roundMoney(min);
+  const maxVal = roundMoney(max);
+  if (num < minVal) return minVal;
+  if (num > maxVal) return maxVal;
+  return num;
+}
+
+function toMoney(value, min = 0) {
+  return clampMoney(value, min, MONEY_MAX);
+}
+
+function formatMoney(value) {
+  return money.format(roundMoney(value));
+}
+
 const els = {
   statusFilter: document.querySelector('#statusFilter'),
   refreshBtn: document.querySelector('#refreshBtn'),
@@ -140,6 +167,24 @@ function renderOrders() {
       </div>
     ` : '';
 
+    const settlementSection = order.delivery && order.status === 'delivered' ? `
+      <div class="parts-section">
+        <h4>结算信息</h4>
+        <div class="part-item">
+          <div>应收金额</div>
+          <div>${formatMoney(order.delivery.payableAmount || 0)}</div>
+        </div>
+        <div class="part-item">
+          <div>优惠金额</div>
+          <div style="color: var(--danger);">-${formatMoney(order.delivery.discount || 0)}</div>
+        </div>
+        <div class="part-item" style="font-weight: bold; border-top: 1px dashed var(--border); padding-top: 8px;">
+          <div>实付金额</div>
+          <div style="color: var(--primary);">${formatMoney(order.delivery.paidAmount || 0)}</div>
+        </div>
+      </div>
+    ` : '';
+
     return `
       <article class="order-card">
         <div class="card-main">
@@ -176,6 +221,8 @@ function renderOrders() {
         </div>
 
         ${partsSection}
+
+        ${settlementSection}
 
         <div class="card-actions">
           <button class="secondary-btn" data-action="diagnosis" data-id="${order.id}" ${order.status === 'cancelled' || order.status === 'delivered' ? 'disabled' : ''}>诊断</button>
@@ -448,8 +495,8 @@ function quoteDialog(order) {
 
     lineElements.forEach((lineEl, index) => {
       const name = formData.getAll('itemName')[index] || '';
-      const cost = Number(formData.getAll('itemCost')[index] || 0);
-      const price = Number(formData.getAll('itemPrice')[index] || 0);
+      const cost = toMoney(formData.getAll('itemCost')[index] || 0);
+      const price = toMoney(formData.getAll('itemPrice')[index] || 0);
       const partId = formData.getAll('itemPartId')[index] || null;
       const id = formData.getAll('itemId')[index] || null;
 
@@ -503,6 +550,15 @@ function quoteDialog(order) {
             itemCost.value = part.unitCost;
           }
         }
+      });
+
+      const itemPrice = lineEl.querySelector('input[name="itemPrice"]');
+      [itemCost, itemPrice].forEach(input => {
+        input.addEventListener('blur', () => {
+          if (input.value !== '') {
+            input.value = toMoney(input.value);
+          }
+        });
       });
     });
 
@@ -564,6 +620,15 @@ function quoteDialog(order) {
         }
       });
 
+      const newItemPrice = newLine.querySelector('input[name="itemPrice"]');
+      [newItemCost, newItemPrice].forEach(input => {
+        input.addEventListener('blur', () => {
+          if (input.value !== '') {
+            input.value = toMoney(input.value);
+          }
+        });
+      });
+
       newItemName.addEventListener('input', () => {
         const allLines = linesContainer.querySelectorAll('[data-line-index]');
         const lastLine = allLines[allLines.length - 1];
@@ -623,7 +688,26 @@ function qualityCheckDialog(order) {
 }
 
 function deliverDialog(order) {
+  const payableAmount = order.quote?.priceTotal || 0;
+
   openDialog(`交付 ${order.orderNo}`, `
+    <div class="settlement-summary" style="background: var(--bg-muted); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="color: var(--muted);">应收金额</span>
+        <strong data-payable-amount>${formatMoney(payableAmount)}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="color: var(--muted);">优惠金额</span>
+        <span style="color: var(--danger);" data-discount-display>¥0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px;">
+        <span style="color: var(--text);">实付金额</span>
+        <strong style="font-size: 16px; color: var(--primary);" data-paid-amount>${formatMoney(payableAmount)}</strong>
+      </div>
+    </div>
+    <label>优惠金额
+      <input name="discount" type="number" min="0" step="0.01" value="0" placeholder="输入优惠金额" data-discount-input />
+    </label>
     <label>接收人<input name="receiver" required value="${escapeHtml(order.customer.name)}" /></label>
     <label>交付方式
       <select name="method">
@@ -634,8 +718,29 @@ function deliverDialog(order) {
     </label>
     <label class="full">备注<textarea name="notes">已告知质保范围和设备检测结果。</textarea></label>
   `, '确认交付', async payload => {
+    payload.discount = toMoney(payload.discount || 0);
     await request(`/api/workorders/${order.id}/deliver`, { method: 'POST', body: JSON.stringify(payload) });
   });
+
+  setTimeout(() => {
+    const form = els.actionForm;
+    const discountInput = form.querySelector('[data-discount-input]');
+    const discountDisplay = form.querySelector('[data-discount-display]');
+    const paidAmountDisplay = form.querySelector('[data-paid-amount]');
+
+    const updateSettlement = () => {
+      const discountRaw = Number(discountInput.value || 0);
+      const discount = clampMoney(discountRaw, 0, payableAmount);
+      const paid = Math.max(0, roundMoney(payableAmount - discount));
+
+      discountInput.value = discount;
+      discountDisplay.textContent = formatMoney(discount);
+      paidAmountDisplay.textContent = formatMoney(paid);
+    };
+
+    discountInput.addEventListener('input', updateSettlement);
+    discountInput.addEventListener('blur', updateSettlement);
+  }, 50);
 }
 
 function cancelDialog(order) {

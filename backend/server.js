@@ -197,6 +197,36 @@ function asNumber(value, fallback = 0) {
   return Number.isFinite(number) ? number : fallback;
 }
 
+const MONEY_MAX = 999999.99;
+const MONEY_DECIMALS = 2;
+
+function roundMoney(value) {
+  const num = asNumber(value, 0);
+  const factor = Math.pow(10, MONEY_DECIMALS);
+  return Math.round(num * factor) / factor;
+}
+
+function clampMoney(value, min = 0, max = MONEY_MAX) {
+  const num = roundMoney(value);
+  const minVal = roundMoney(min);
+  const maxVal = roundMoney(max);
+  if (num < minVal) return minVal;
+  if (num > maxVal) return maxVal;
+  return num;
+}
+
+function toMoney(value, min = 0) {
+  return clampMoney(value, min, MONEY_MAX);
+}
+
+function safeAdd(a, b) {
+  return roundMoney(roundMoney(a) + roundMoney(b));
+}
+
+function safeSubtract(a, b) {
+  return roundMoney(roundMoney(a) - roundMoney(b));
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -248,7 +278,7 @@ function createPart(store, payload) {
     name: String(payload.name).trim(),
     spec: String(payload.spec || '').trim(),
     brand: String(payload.brand || '').trim(),
-    unitCost: Math.max(0, asNumber(payload.unitCost)),
+    unitCost: toMoney(payload.unitCost),
     createdAt: now,
     updatedAt: now
   };
@@ -264,7 +294,7 @@ function updatePart(store, id, payload) {
   part.name = String(payload.name).trim();
   part.spec = String(payload.spec || '').trim();
   part.brand = String(payload.brand || '').trim();
-  part.unitCost = Math.max(0, asNumber(payload.unitCost));
+  part.unitCost = toMoney(payload.unitCost);
   part.updatedAt = nowIso();
   return part;
 }
@@ -279,8 +309,8 @@ function deletePart(store, id) {
 
 function quoteTotals(items) {
   return items.reduce((totals, item) => {
-    totals.costTotal += item.cost;
-    totals.priceTotal += item.price;
+    totals.costTotal = safeAdd(totals.costTotal, item.cost);
+    totals.priceTotal = safeAdd(totals.priceTotal, item.price);
     return totals;
   }, { costTotal: 0, priceTotal: 0 });
 }
@@ -292,8 +322,9 @@ function normalizeQuoteItems(store, items) {
       const partId = item.partId || null;
       const source = partId ? 'library' : 'manual';
       let partSnapshot = null;
-      let cost = Math.max(0, asNumber(item.cost));
+      let cost = toMoney(item.cost);
       let name = String(item.name || '').trim();
+      let price = toMoney(item.price);
 
       if (partId) {
         const part = getPart(store, partId);
@@ -308,7 +339,7 @@ function normalizeQuoteItems(store, items) {
           brand: part.brand,
           unitCost: part.unitCost
         };
-        cost = part.unitCost;
+        cost = toMoney(part.unitCost);
         if (!name) {
           name = part.name;
         }
@@ -320,7 +351,7 @@ function normalizeQuoteItems(store, items) {
         source,
         name,
         cost,
-        price: Math.max(0, asNumber(item.price)),
+        price,
         partSnapshot
       };
     })
@@ -343,7 +374,7 @@ function buildOrderView(order) {
   return {
     ...order,
     statusLabel: statusLabels[order.status] || order.status,
-    grossProfit: quote.priceTotal - quote.costTotal,
+    grossProfit: safeSubtract(quote.priceTotal, quote.costTotal),
     canDiagnose: order.status === 'intake',
     canQuote: ['intake', 'quoted'].includes(order.status) && Boolean(order.diagnosis),
     canApprove: order.status === 'quoted' && order.quote && !order.quote.confirmed,
@@ -488,10 +519,19 @@ function deliver(order, payload) {
     throw new Error('质检通过后才能交付');
   }
   required(payload, ['receiver', 'method']);
+
+  const priceTotal = order.quote?.priceTotal || 0;
+  const discountInput = toMoney(payload.discount || 0);
+  const discount = Math.min(discountInput, priceTotal);
+  const paidAmount = safeSubtract(priceTotal, discount);
+
   order.delivery = {
     receiver: String(payload.receiver).trim(),
     method: String(payload.method).trim(),
     notes: String(payload.notes || '').trim(),
+    payableAmount: priceTotal,
+    discount,
+    paidAmount,
     deliveredAt: nowIso()
   };
   order.status = 'delivered';

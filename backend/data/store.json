@@ -65,11 +65,11 @@
     {
       "id": "wo-demo-001",
       "orderNo": "RW20260614001",
-      "status": "quoted",
+      "status": "delivered",
       "priority": "urgent",
       "source": "门店回收",
       "createdAt": "2026-06-14T09:20:00.000Z",
-      "updatedAt": "2026-06-14T11:24:45.226Z",
+      "updatedAt": "2026-06-14T11:50:10.552Z",
       "customer": {
         "name": "林知远",
         "phone": "13800001111"
@@ -91,35 +91,28 @@
       "quote": {
         "items": [
           {
-            "id": "qi-82978d8c-ebc7-40df-9f19-039484f772ff",
-            "partId": "part-demo-001",
-            "source": "library",
-            "name": "???",
-            "cost": 999,
-            "price": 1500,
-            "partSnapshot": {
-              "id": "part-demo-001",
-              "supplier": "??????",
-              "name": "?????",
-              "spec": "ThinkPad T14 ??",
-              "brand": "Lenovo",
-              "unitCost": 999
-            }
-          },
-          {
-            "id": "qi-29e8c492-ab9d-4ed8-8926-97df15ea82c5",
+            "id": "qi-a137ef2f-d19e-447d-94b8-4d3da8c159f3",
             "partId": null,
             "source": "manual",
             "name": "???",
-            "cost": 9999,
-            "price": 200,
+            "cost": 999999.99,
+            "price": 999999.99,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-234ba864-4041-4a27-8bd5-d973a0a7d085",
+            "partId": null,
+            "source": "manual",
+            "name": "???",
+            "cost": 100.12,
+            "price": 200.46,
             "partSnapshot": null
           }
         ],
-        "costTotal": 10998,
-        "priceTotal": 1700,
-        "confirmed": false,
-        "confirmedAt": null
+        "costTotal": 1000100.11,
+        "priceTotal": 1000200.45,
+        "confirmed": true,
+        "confirmedAt": "2026-06-14T11:49:45.862Z"
       },
       "refurbishments": [
         {
@@ -128,19 +121,39 @@
           "operator": "陈一",
           "hours": 1.5,
           "createdAt": "2026-06-14T10:50:00.000Z"
+        },
+        {
+          "id": "rf-4b452a06-dde9-4347-9d3a-e67161106f52",
+          "content": "????",
+          "operator": "???",
+          "hours": 1,
+          "createdAt": "2026-06-14T11:49:45.940Z"
         }
       ],
-      "qualityCheck": null,
-      "delivery": null
+      "qualityCheck": {
+        "result": "pass",
+        "inspector": "???",
+        "notes": "????",
+        "checkedAt": "2026-06-14T11:49:45.955Z"
+      },
+      "delivery": {
+        "receiver": "??",
+        "method": "????",
+        "notes": "??????",
+        "payableAmount": 1000200.45,
+        "discount": 999999,
+        "paidAmount": 201.45,
+        "deliveredAt": "2026-06-14T11:50:10.552Z"
+      }
     },
     {
       "id": "wo-demo-002",
       "orderNo": "RW20260614002",
-      "status": "ready",
+      "status": "delivered",
       "priority": "normal",
       "source": "线上寄修",
       "createdAt": "2026-06-13T07:30:00.000Z",
-      "updatedAt": "2026-06-14T11:06:06.141Z",
+      "updatedAt": "2026-06-14T11:48:38.593Z",
       "customer": {
         "name": "唐予",
         "phone": "13900002222"
@@ -223,7 +236,15 @@
         "notes": "屏幕触控、相机、充电、Wi-Fi 和通话测试通过。",
         "checkedAt": "2026-06-14T08:40:00.000Z"
       },
-      "delivery": null
+      "delivery": {
+        "receiver": "??",
+        "method": "????",
+        "notes": "??",
+        "payableAmount": 530,
+        "discount": 50,
+        "paidAmount": 480,
+        "deliveredAt": "2026-06-14T11:48:38.593Z"
+      }
     },
     {
       "id": "wo-727c3319-c594-4af8-881d-8e9ed49414b5",
