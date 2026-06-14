@@ -308,11 +308,15 @@ function deletePart(store, id) {
 }
 
 function quoteTotals(items) {
-  return items.reduce((totals, item) => {
-    totals.costTotal = safeAdd(totals.costTotal, item.cost);
-    totals.priceTotal = safeAdd(totals.priceTotal, item.price);
-    return totals;
+  const totals = items.reduce((acc, item) => {
+    acc.costTotal = safeAdd(acc.costTotal, item.cost);
+    acc.priceTotal = safeAdd(acc.priceTotal, item.price);
+    return acc;
   }, { costTotal: 0, priceTotal: 0 });
+  return {
+    costTotal: toMoney(totals.costTotal),
+    priceTotal: toMoney(totals.priceTotal)
+  };
 }
 
 function normalizeQuoteItems(store, items) {
@@ -374,7 +378,7 @@ function buildOrderView(order) {
   return {
     ...order,
     statusLabel: statusLabels[order.status] || order.status,
-    grossProfit: safeSubtract(quote.priceTotal, quote.costTotal),
+    grossProfit: toMoney(safeSubtract(quote.priceTotal, quote.costTotal), -MONEY_MAX),
     canDiagnose: order.status === 'intake',
     canQuote: ['intake', 'quoted'].includes(order.status) && Boolean(order.diagnosis),
     canApprove: order.status === 'quoted' && order.quote && !order.quote.confirmed,
@@ -391,8 +395,8 @@ function getDashboard(store) {
     .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
     .map(buildOrderView);
   const active = orders.filter(item => !['delivered', 'cancelled'].includes(item.status));
-  const quotedAmount = orders.reduce((sum, item) => sum + (item.quote?.priceTotal || 0), 0);
-  const grossProfit = orders.reduce((sum, item) => sum + item.grossProfit, 0);
+  const quotedAmount = toMoney(orders.reduce((sum, item) => sum + (item.quote?.priceTotal || 0), 0));
+  const grossProfit = toMoney(orders.reduce((sum, item) => sum + item.grossProfit, 0), -MONEY_MAX);
 
   return {
     statuses: statusLabels,
@@ -520,16 +524,16 @@ function deliver(order, payload) {
   }
   required(payload, ['receiver', 'method']);
 
-  const priceTotal = order.quote?.priceTotal || 0;
+  const payableAmount = toMoney(order.quote?.priceTotal || 0);
   const discountInput = toMoney(payload.discount || 0);
-  const discount = Math.min(discountInput, priceTotal);
-  const paidAmount = safeSubtract(priceTotal, discount);
+  const discount = Math.min(discountInput, payableAmount);
+  const paidAmount = toMoney(Math.max(0, payableAmount - discount));
 
   order.delivery = {
     receiver: String(payload.receiver).trim(),
     method: String(payload.method).trim(),
     notes: String(payload.notes || '').trim(),
-    payableAmount: priceTotal,
+    payableAmount,
     discount,
     paidAmount,
     deliveredAt: nowIso()

@@ -123,8 +123,8 @@ function renderStats() {
   els.pendingDiagnosis.textContent = stats.pendingDiagnosis;
   els.inRefurbishment.textContent = stats.inRefurbishment;
   els.readyCount.textContent = stats.ready;
-  els.quotedAmount.textContent = money.format(stats.quotedAmount);
-  els.grossProfit.textContent = money.format(stats.grossProfit);
+  els.quotedAmount.textContent = formatMoney(stats.quotedAmount);
+  els.grossProfit.textContent = formatMoney(stats.grossProfit);
 }
 
 function renderOrders() {
@@ -201,9 +201,9 @@ function renderOrders() {
             </p>
           </div>
           <div class="quote-row">
-            <span class="quote-chip">报价<strong>${money.format(quote?.priceTotal || 0)}</strong></span>
-            <span class="quote-chip">成本<strong>${money.format(quote?.costTotal || 0)}</strong></span>
-            <span class="quote-chip">毛利<strong>${money.format(order.grossProfit || 0)}</strong></span>
+            <span class="quote-chip">报价<strong>${formatMoney(quote?.priceTotal || 0)}</strong></span>
+            <span class="quote-chip">成本<strong>${formatMoney(quote?.costTotal || 0)}</strong></span>
+            <span class="quote-chip">毛利<strong>${formatMoney(order.grossProfit || 0)}</strong></span>
           </div>
         </div>
 
@@ -688,7 +688,7 @@ function qualityCheckDialog(order) {
 }
 
 function deliverDialog(order) {
-  const payableAmount = order.quote?.priceTotal || 0;
+  const payableAmount = toMoney(order.quote?.priceTotal || 0);
 
   openDialog(`交付 ${order.orderNo}`, `
     <div class="settlement-summary" style="background: var(--bg-muted); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
@@ -731,7 +731,7 @@ function deliverDialog(order) {
     const updateSettlement = () => {
       const discountRaw = Number(discountInput.value || 0);
       const discount = clampMoney(discountRaw, 0, payableAmount);
-      const paid = Math.max(0, roundMoney(payableAmount - discount));
+      const paid = toMoney(Math.max(0, payableAmount - discount));
 
       discountInput.value = discount;
       discountDisplay.textContent = formatMoney(discount);

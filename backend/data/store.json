@@ -153,7 +153,7 @@
       "priority": "normal",
       "source": "线上寄修",
       "createdAt": "2026-06-13T07:30:00.000Z",
-      "updatedAt": "2026-06-14T11:48:38.593Z",
+      "updatedAt": "2026-06-14T12:46:28.578Z",
       "customer": {
         "name": "唐予",
         "phone": "13900002222"
@@ -175,51 +175,190 @@
       "quote": {
         "items": [
           {
-            "id": "qi-demo-003",
-            "partId": "part-demo-003",
-            "source": "library",
-            "name": "尾插组件",
-            "cost": 90,
-            "price": 180,
-            "partSnapshot": {
-              "id": "part-demo-003",
-              "supplier": "广州锐讯配件",
-              "name": "iPhone 尾插组件",
-              "spec": "iPhone 13",
-              "brand": "Apple",
-              "unitCost": 90
-            }
-          },
-          {
-            "id": "qi-demo-004",
-            "partId": "part-demo-004",
-            "source": "library",
-            "name": "电池",
-            "cost": 140,
-            "price": 260,
-            "partSnapshot": {
-              "id": "part-demo-004",
-              "supplier": "广州锐讯配件",
-              "name": "iPhone 电池",
-              "spec": "iPhone 13 大容量",
-              "brand": "Apple",
-              "unitCost": 140
-            }
-          },
-          {
-            "id": "qi-demo-005",
+            "id": "qi-e8e65b4d-b26f-4a5a-b2f0-ea586f975cc6",
             "partId": null,
             "source": "manual",
-            "name": "外观清洁抛光",
-            "cost": 30,
-            "price": 90,
+            "name": "??1",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-1456a9c9-857e-43ef-8a41-819f868d1a4c",
+            "partId": null,
+            "source": "manual",
+            "name": "??2",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-4d923b04-b604-4365-aee2-043ea44fd3ea",
+            "partId": null,
+            "source": "manual",
+            "name": "??3",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-77581835-cd00-405c-ae99-1c3d0a176120",
+            "partId": null,
+            "source": "manual",
+            "name": "??4",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-ce37aa79-9662-4640-9a9b-3f5c3b98c359",
+            "partId": null,
+            "source": "manual",
+            "name": "??5",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-ebbe8c15-3da0-4537-9812-b0d4dc2cc884",
+            "partId": null,
+            "source": "manual",
+            "name": "??6",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-01b32bd9-5e2f-401a-b50a-ea682ae4906b",
+            "partId": null,
+            "source": "manual",
+            "name": "??7",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-1915947d-7294-4ebd-983a-583c55f945d3",
+            "partId": null,
+            "source": "manual",
+            "name": "??8",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-f36bb25c-c198-42c4-9113-3fb1be0c85ad",
+            "partId": null,
+            "source": "manual",
+            "name": "??9",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-21171e82-4cec-4d51-9ca6-03a249be2f76",
+            "partId": null,
+            "source": "manual",
+            "name": "??10",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-b66f9a5c-9cfb-4d7c-9f77-5852dfdabe36",
+            "partId": null,
+            "source": "manual",
+            "name": "??11",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-e56690c4-a66f-44d1-8d2d-669fd6e7a38d",
+            "partId": null,
+            "source": "manual",
+            "name": "??12",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-5614d646-1681-4212-b04d-c5356f636fa6",
+            "partId": null,
+            "source": "manual",
+            "name": "??13",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-7ac639b8-1799-448a-9bf9-1a1395914e9d",
+            "partId": null,
+            "source": "manual",
+            "name": "??14",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-9daef651-92f2-4481-8566-0a7fdd8e2191",
+            "partId": null,
+            "source": "manual",
+            "name": "??15",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-18e27719-876e-44ee-ac1d-1c210c0f9586",
+            "partId": null,
+            "source": "manual",
+            "name": "??16",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-63e4e1a2-d778-4472-a272-323fe9b46a8b",
+            "partId": null,
+            "source": "manual",
+            "name": "??17",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-92262c3b-a172-4e99-b542-be8be20a8d1f",
+            "partId": null,
+            "source": "manual",
+            "name": "??18",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-c4e6fb65-22c9-4a65-9a55-e684cb5cf03b",
+            "partId": null,
+            "source": "manual",
+            "name": "??19",
+            "cost": 50000,
+            "price": 100000,
+            "partSnapshot": null
+          },
+          {
+            "id": "qi-425a3afa-c678-4cfc-bae4-523590908b16",
+            "partId": null,
+            "source": "manual",
+            "name": "??20",
+            "cost": 50000,
+            "price": 100000,
             "partSnapshot": null
           }
         ],
-        "costTotal": 260,
-        "priceTotal": 530,
+        "costTotal": 999999.99,
+        "priceTotal": 999999.99,
         "confirmed": true,
-        "confirmedAt": "2026-06-13T10:00:00.000Z"
+        "confirmedAt": "2026-06-14T12:46:28.359Z"
       },
       "refurbishments": [
         {
@@ -228,22 +367,29 @@
           "operator": "罗立",
           "hours": 2,
           "createdAt": "2026-06-13T16:10:00.000Z"
+        },
+        {
+          "id": "rf-59305ae9-5c22-451b-99ce-b7a12514189e",
+          "content": "????",
+          "operator": "???",
+          "hours": 1,
+          "createdAt": "2026-06-14T12:46:28.540Z"
         }
       ],
       "qualityCheck": {
         "result": "pass",
-        "inspector": "秦望",
-        "notes": "屏幕触控、相机、充电、Wi-Fi 和通话测试通过。",
-        "checkedAt": "2026-06-14T08:40:00.000Z"
+        "inspector": "???",
+        "notes": "????",
+        "checkedAt": "2026-06-14T12:46:28.558Z"
       },
       "delivery": {
-        "receiver": "??",
+        "receiver": "???",
         "method": "????",
-        "notes": "??",
-        "payableAmount": 530,
-        "discount": 50,
-        "paidAmount": 480,
-        "deliveredAt": "2026-06-14T11:48:38.593Z"
+        "notes": "??????",
+        "payableAmount": 999999.99,
+        "discount": 500000,
+        "paidAmount": 499999.99,
+        "deliveredAt": "2026-06-14T12:46:28.578Z"
       }
     },
     {
