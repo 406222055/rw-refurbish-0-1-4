@@ -18,42 +18,63 @@
       </div>
     </header>
 
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="orders">工单队列</button>
+      <button class="tab-btn" data-tab="parts">零部件采购库</button>
+    </nav>
+
     <main class="layout">
       <section class="workspace">
-        <div class="stats-grid">
-          <div class="stat-tile">
-            <span>全部工单</span>
-            <strong id="totalOrders">0</strong>
+        <div id="tab-orders" class="tab-content active">
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span>全部工单</span>
+              <strong id="totalOrders">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>待诊断</span>
+              <strong id="pendingDiagnosis">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>翻新中</span>
+              <strong id="inRefurbishment">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>待交付</span>
+              <strong id="readyCount">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>报价金额</span>
+              <strong id="quotedAmount">¥0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>预计毛利</span>
+              <strong id="grossProfit">¥0</strong>
+            </div>
           </div>
-          <div class="stat-tile">
-            <span>待诊断</span>
-            <strong id="pendingDiagnosis">0</strong>
+
+          <div class="section-head">
+            <div>
+              <h2>工单队列</h2>
+              <p>从收机到诊断、报价、翻新、质检、交付。</p>
+            </div>
           </div>
-          <div class="stat-tile">
-            <span>翻新中</span>
-            <strong id="inRefurbishment">0</strong>
-          </div>
-          <div class="stat-tile">
-            <span>待交付</span>
-            <strong id="readyCount">0</strong>
-          </div>
-          <div class="stat-tile">
-            <span>报价金额</span>
-            <strong id="quotedAmount">¥0</strong>
-          </div>
-          <div class="stat-tile">
-            <span>预计毛利</span>
-            <strong id="grossProfit">¥0</strong>
-          </div>
+          <div id="orderList" class="order-list"></div>
         </div>
 
-        <div class="section-head">
-          <div>
-            <h2>工单队列</h2>
-            <p>从收机到诊断、报价、翻新、质检、交付。</p>
+        <div id="tab-parts" class="tab-content">
+          <div class="section-head">
+            <div>
+              <h2>零部件采购库</h2>
+              <p>登记供应商、零件名称和单价，报价时可直接选用。</p>
+            </div>
+            <div class="top-actions">
+              <input id="partSearch" type="search" placeholder="搜索供应商/零件/品牌" />
+              <button id="addPartBtn" class="primary-btn" type="button">+ 新增采购记录</button>
+            </div>
           </div>
+          <div id="partsList" class="parts-list"></div>
         </div>
-        <div id="orderList" class="order-list"></div>
       </section>
 
       <aside class="side-panel">

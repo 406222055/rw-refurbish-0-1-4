@@ -19,6 +19,13 @@ const statusLabels = {
 };
 
 const defaultStore = {
+  parts: [
+    { id: 'part-demo-001', supplier: '深圳恒信电子', name: '笔记本电池', spec: 'ThinkPad T14 内置', brand: 'Lenovo', unitCost: 260, createdAt: '2026-06-10T00:00:00.000Z', updatedAt: '2026-06-10T00:00:00.000Z' },
+    { id: 'part-demo-002', supplier: '深圳恒信电子', name: '键盘键帽套装', spec: 'ThinkPad 通用', brand: 'Lenovo', unitCost: 40, createdAt: '2026-06-10T00:00:00.000Z', updatedAt: '2026-06-10T00:00:00.000Z' },
+    { id: 'part-demo-003', supplier: '广州锐讯配件', name: 'iPhone 尾插组件', spec: 'iPhone 13', brand: 'Apple', unitCost: 90, createdAt: '2026-06-11T00:00:00.000Z', updatedAt: '2026-06-11T00:00:00.000Z' },
+    { id: 'part-demo-004', supplier: '广州锐讯配件', name: 'iPhone 电池', spec: 'iPhone 13 大容量', brand: 'Apple', unitCost: 140, createdAt: '2026-06-11T00:00:00.000Z', updatedAt: '2026-06-11T00:00:00.000Z' },
+    { id: 'part-demo-005', supplier: '上海清洁大师', name: '屏幕抛光膏', spec: '100g 装', brand: 'TechClean', unitCost: 30, createdAt: '2026-06-12T00:00:00.000Z', updatedAt: '2026-06-12T00:00:00.000Z' }
+  ],
   workOrders: [
     {
       id: 'wo-demo-001',
@@ -48,8 +55,8 @@ const defaultStore = {
       },
       quote: {
         items: [
-          { name: '电池更换', cost: 260, price: 420 },
-          { name: '键帽与清洁', cost: 40, price: 120 }
+          { id: 'qi-demo-001', partId: 'part-demo-001', source: 'library', name: '电池更换', cost: 260, price: 420, partSnapshot: { id: 'part-demo-001', supplier: '深圳恒信电子', name: '笔记本电池', spec: 'ThinkPad T14 内置', brand: 'Lenovo', unitCost: 260 } },
+          { id: 'qi-demo-002', partId: 'part-demo-002', source: 'library', name: '键帽与清洁', cost: 40, price: 120, partSnapshot: { id: 'part-demo-002', supplier: '深圳恒信电子', name: '键盘键帽套装', spec: 'ThinkPad 通用', brand: 'Lenovo', unitCost: 40 } }
         ],
         costTotal: 300,
         priceTotal: 540,
@@ -96,9 +103,9 @@ const defaultStore = {
       },
       quote: {
         items: [
-          { name: '尾插组件', cost: 90, price: 180 },
-          { name: '电池', cost: 140, price: 260 },
-          { name: '外观清洁抛光', cost: 30, price: 90 }
+          { id: 'qi-demo-003', partId: 'part-demo-003', source: 'library', name: '尾插组件', cost: 90, price: 180, partSnapshot: { id: 'part-demo-003', supplier: '广州锐讯配件', name: 'iPhone 尾插组件', spec: 'iPhone 13', brand: 'Apple', unitCost: 90 } },
+          { id: 'qi-demo-004', partId: 'part-demo-004', source: 'library', name: '电池', cost: 140, price: 260, partSnapshot: { id: 'part-demo-004', supplier: '广州锐讯配件', name: 'iPhone 电池', spec: 'iPhone 13 大容量', brand: 'Apple', unitCost: 140 } },
+          { id: 'qi-demo-005', partId: null, source: 'manual', name: '外观清洁抛光', cost: 30, price: 90, partSnapshot: null }
         ],
         costTotal: 260,
         priceTotal: 530,
@@ -204,6 +211,72 @@ function getWorkOrder(store, id) {
   return store.workOrders.find(item => item.id === id);
 }
 
+function getPart(store, id) {
+  return store.parts.find(item => item.id === id);
+}
+
+function getPartUsageCount(store, partId) {
+  const orderIds = new Set();
+  store.workOrders.forEach(order => {
+    if (order.quote?.items) {
+      const hasPart = order.quote.items.some(item => item.partId === partId);
+      if (hasPart) {
+        orderIds.add(order.id);
+      }
+    }
+  });
+  return orderIds.size;
+}
+
+function listParts(store, keyword = '') {
+  const kw = String(keyword || '').trim().toLowerCase();
+  if (!kw) return store.parts.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return store.parts.filter(p =>
+    p.supplier.toLowerCase().includes(kw) ||
+    p.name.toLowerCase().includes(kw) ||
+    String(p.brand || '').toLowerCase().includes(kw) ||
+    String(p.spec || '').toLowerCase().includes(kw)
+  ).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+}
+
+function createPart(store, payload) {
+  required(payload, ['supplier', 'name', 'unitCost']);
+  const now = nowIso();
+  const part = {
+    id: `part-${randomUUID()}`,
+    supplier: String(payload.supplier).trim(),
+    name: String(payload.name).trim(),
+    spec: String(payload.spec || '').trim(),
+    brand: String(payload.brand || '').trim(),
+    unitCost: Math.max(0, asNumber(payload.unitCost)),
+    createdAt: now,
+    updatedAt: now
+  };
+  store.parts.push(part);
+  return part;
+}
+
+function updatePart(store, id, payload) {
+  const part = getPart(store, id);
+  if (!part) throw new Error('采购记录不存在');
+  required(payload, ['supplier', 'name', 'unitCost']);
+  part.supplier = String(payload.supplier).trim();
+  part.name = String(payload.name).trim();
+  part.spec = String(payload.spec || '').trim();
+  part.brand = String(payload.brand || '').trim();
+  part.unitCost = Math.max(0, asNumber(payload.unitCost));
+  part.updatedAt = nowIso();
+  return part;
+}
+
+function deletePart(store, id) {
+  const part = getPart(store, id);
+  if (!part) throw new Error('采购记录不存在');
+  const usageCount = getPartUsageCount(store, id);
+  store.parts = store.parts.filter(p => p.id !== id);
+  return { deleted: true, usageCount };
+}
+
 function quoteTotals(items) {
   return items.reduce((totals, item) => {
     totals.costTotal += item.cost;
@@ -212,14 +285,47 @@ function quoteTotals(items) {
   }, { costTotal: 0, priceTotal: 0 });
 }
 
-function normalizeQuoteItems(items) {
+function normalizeQuoteItems(store, items) {
   const rows = Array.isArray(items) ? items : [];
   const normalized = rows
-    .map(item => ({
-      name: String(item.name || '').trim(),
-      cost: Math.max(0, asNumber(item.cost)),
-      price: Math.max(0, asNumber(item.price))
-    }))
+    .map(item => {
+      const partId = item.partId || null;
+      const source = partId ? 'library' : 'manual';
+      let partSnapshot = null;
+      let cost = Math.max(0, asNumber(item.cost));
+      let name = String(item.name || '').trim();
+
+      if (partId) {
+        const part = getPart(store, partId);
+        if (!part) {
+          throw new Error(`采购记录不存在：${partId}`);
+        }
+        partSnapshot = {
+          id: part.id,
+          supplier: part.supplier,
+          name: part.name,
+          spec: part.spec,
+          brand: part.brand,
+          unitCost: part.unitCost
+        };
+        if (!cost) {
+          cost = part.unitCost;
+        }
+        if (!name) {
+          name = part.name;
+        }
+      }
+
+      return {
+        id: item.id || `qi-${randomUUID()}`,
+        partId,
+        source,
+        name,
+        cost,
+        price: Math.max(0, asNumber(item.price)),
+        partSnapshot
+      };
+    })
     .filter(item => item.name && item.price > 0);
 
   if (!normalized.length) {
@@ -230,7 +336,12 @@ function normalizeQuoteItems(items) {
 }
 
 function buildOrderView(order) {
-  const quote = order.quote || { costTotal: 0, priceTotal: 0 };
+  const quote = order.quote || { costTotal: 0, priceTotal: 0, items: [] };
+  const partsInfo = quote.items?.length ? {
+    libraryCount: quote.items.filter(item => item.source === 'library').length,
+    manualCount: quote.items.filter(item => item.source === 'manual').length,
+    suppliers: [...new Set(quote.items.filter(item => item.partSnapshot).map(item => item.partSnapshot.supplier))]
+  } : { libraryCount: 0, manualCount: 0, suppliers: [] };
   return {
     ...order,
     statusLabel: statusLabels[order.status] || order.status,
@@ -240,7 +351,8 @@ function buildOrderView(order) {
     canApprove: order.status === 'quoted' && order.quote && !order.quote.confirmed,
     canRefurbish: ['approved', 'refurbishing'].includes(order.status),
     canQualityCheck: ['refurbishing', 'qc'].includes(order.status) && order.refurbishments.length > 0,
-    canDeliver: order.status === 'ready'
+    canDeliver: order.status === 'ready',
+    partsInfo
   };
 }
 
@@ -264,7 +376,8 @@ function getDashboard(store) {
       grossProfit
     },
     active,
-    orders
+    orders,
+    parts: listParts(store)
   };
 }
 
@@ -315,11 +428,11 @@ function addDiagnosis(order, payload) {
   order.updatedAt = nowIso();
 }
 
-function saveQuote(order, payload) {
+function saveQuote(store, order, payload) {
   if (!order.diagnosis) {
     throw new Error('请先完成诊断再报价');
   }
-  const items = normalizeQuoteItems(payload.items);
+  const items = normalizeQuoteItems(store, payload.items);
   const totals = quoteTotals(items);
   order.quote = {
     items,
@@ -404,6 +517,55 @@ async function handleApi(req, res, pathname) {
     return;
   }
 
+  const partMatch = pathname.match(/^\/api\/parts\/([^/]+)$/);
+  if (partMatch) {
+    const [, partId] = partMatch;
+    const part = getPart(store, partId);
+    if (!part) {
+      sendError(res, 404, '采购记录不存在');
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const usageCount = getPartUsageCount(store, partId);
+      sendJson(res, 200, { ...part, usageCount });
+      return;
+    }
+
+    if (req.method === 'PUT') {
+      const payload = await readBody(req);
+      const updated = updatePart(store, partId, payload);
+      writeStore(store);
+      sendJson(res, 200, updated);
+      return;
+    }
+
+    if (req.method === 'DELETE') {
+      const result = deletePart(store, partId);
+      writeStore(store);
+      sendJson(res, 200, result);
+      return;
+    }
+
+    sendError(res, 405, '请求方法不支持');
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/parts') {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const keyword = url.searchParams.get('keyword') || '';
+    sendJson(res, 200, listParts(store, keyword));
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/parts') {
+    const payload = await readBody(req);
+    const part = createPart(store, payload);
+    writeStore(store);
+    sendJson(res, 201, part);
+    return;
+  }
+
   if (req.method === 'POST' && pathname === '/api/workorders') {
     const payload = await readBody(req);
     const order = createWorkOrder(store, payload);
@@ -437,7 +599,7 @@ async function handleApi(req, res, pathname) {
 
   const payload = await readBody(req);
   if (action === 'diagnosis') addDiagnosis(order, payload);
-  else if (action === 'quote') saveQuote(order, payload);
+  else if (action === 'quote') saveQuote(store, order, payload);
   else if (action === 'approve') confirmQuote(order);
   else if (action === 'refurbishment') addRefurbishment(order, payload);
   else if (action === 'quality-check') qualityCheck(order, payload);

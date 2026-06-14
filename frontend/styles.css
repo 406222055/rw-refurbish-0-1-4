@@ -394,6 +394,176 @@ dialog::backdrop {
   gap: 10px;
 }
 
+.quote-line .part-select {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.quote-line .source-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.quote-line .source-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.quote-line .part-info {
+  grid-column: 1 / -1;
+  padding: 8px 12px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 32px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-btn {
+  padding: 14px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-btn:hover:not(.active) {
+  color: var(--ink);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.parts-list {
+  display: grid;
+  gap: 12px;
+}
+
+.part-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.part-card .part-main {
+  min-width: 0;
+}
+
+.part-card h3 {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.part-card .part-meta {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.part-card .part-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.part-card .part-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.part-card .usage-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.part-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.part-badge.manual {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
+.parts-section {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+.parts-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.parts-section .part-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.parts-section .part-item:last-child {
+  border-bottom: 0;
+}
+
+.parts-section .part-supplier {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 @media (max-width: 1120px) {
   .layout {
     grid-template-columns: 1fr;
@@ -410,16 +580,23 @@ dialog::backdrop {
 
 @media (max-width: 720px) {
   .topbar,
-  .layout {
+  .layout,
+  .tabs {
     padding-left: 16px;
     padding-right: 16px;
   }
 
   .topbar,
-  .card-main {
+  .card-main,
+  .part-card {
     align-items: stretch;
     flex-direction: column;
     display: flex;
+    grid-template-columns: 1fr;
+  }
+
+  .part-card .part-actions {
+    justify-content: flex-start;
   }
 
   .stats-grid,
@@ -434,5 +611,13 @@ dialog::backdrop {
 
   h1 {
     font-size: 24px;
+  }
+
+  .tabs {
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    white-space: nowrap;
   }
 }

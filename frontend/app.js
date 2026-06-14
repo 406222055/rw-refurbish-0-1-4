@@ -1,7 +1,9 @@
 const state = {
   dashboard: null,
   statusFilter: 'all',
-  pendingSubmit: null
+  pendingSubmit: null,
+  activeTab: 'orders',
+  partSearch: ''
 };
 
 const money = new Intl.NumberFormat('zh-CN', {
@@ -28,7 +30,12 @@ const els = {
   dialogCancelBtn: document.querySelector('#dialogCancelBtn'),
   dialogTitle: document.querySelector('#dialogTitle'),
   dialogBody: document.querySelector('#dialogBody'),
-  dialogSubmitBtn: document.querySelector('#dialogSubmitBtn')
+  dialogSubmitBtn: document.querySelector('#dialogSubmitBtn'),
+  tabButtons: document.querySelectorAll('.tab-btn'),
+  tabContents: document.querySelectorAll('.tab-content'),
+  partsList: document.querySelector('#partsList'),
+  partSearch: document.querySelector('#partSearch'),
+  addPartBtn: document.querySelector('#addPartBtn')
 };
 
 async function request(url, options = {}) {
@@ -112,6 +119,27 @@ function renderOrders() {
       ? order.refurbishments.map(item => `${escapeHtml(item.operator)} ${escapeHtml(item.content)} (${item.hours}h)`).join('；')
       : '尚未记录翻新动作';
 
+    const partsInfo = order.partsInfo || { libraryCount: 0, manualCount: 0, suppliers: [] };
+    const partsSummary = partsInfo.libraryCount > 0
+      ? `<span class="info-chip">采购库：${partsInfo.libraryCount} 项 · 供应商 ${partsInfo.suppliers.length} 家</span>`
+      : '';
+
+    const partsSection = quote?.items?.length ? `
+      <div class="parts-section">
+        <h4>报价明细 · 零部件关联</h4>
+        ${quote.items.map(item => `
+          <div class="part-item">
+            <div>
+              <span class="part-badge ${item.source === 'manual' ? 'manual' : ''}">${item.source === 'library' ? '采购库' : '手动'}</span>
+              <strong>${escapeHtml(item.name)}</strong>
+              ${item.partSnapshot ? `<div class="part-supplier">供应商：${escapeHtml(item.partSnapshot.supplier)} · ${escapeHtml(item.partSnapshot.name)}${item.partSnapshot.spec ? ' · ' + escapeHtml(item.partSnapshot.spec) : ''}</div>` : ''}
+            </div>
+            <div>成本 ${money.format(item.cost)} · 报价 ${money.format(item.price)}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
     return `
       <article class="order-card">
         <div class="card-main">
@@ -138,6 +166,7 @@ function renderOrders() {
           <span class="info-chip">诊断：${escapeHtml(order.diagnosis?.result || '未诊断')}</span>
           <span class="info-chip">翻新：${order.refurbishments.length} 条记录</span>
           <span class="info-chip">${qcText}</span>
+          ${partsSummary}
         </div>
 
         <div class="timeline">
@@ -145,6 +174,8 @@ function renderOrders() {
           <p><strong>翻新记录：</strong>${refurbishText}</p>
           <p><strong>更新：</strong>${formatTime(order.updatedAt)}</p>
         </div>
+
+        ${partsSection}
 
         <div class="card-actions">
           <button class="secondary-btn" data-action="diagnosis" data-id="${order.id}" ${order.status === 'cancelled' || order.status === 'delivered' ? 'disabled' : ''}>诊断</button>
@@ -165,6 +196,137 @@ function render() {
   renderStatusOptions();
   renderStats();
   renderOrders();
+  renderParts();
+}
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  els.tabButtons.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  els.tabContents.forEach(content => {
+    content.classList.toggle('active', content.id === `tab-${tabName}`);
+  });
+}
+
+function getFilteredParts() {
+  const parts = state.dashboard?.parts || [];
+  const kw = state.partSearch.toLowerCase().trim();
+  if (!kw) return parts;
+  return parts.filter(p =>
+    p.supplier.toLowerCase().includes(kw) ||
+    p.name.toLowerCase().includes(kw) ||
+    String(p.brand || '').toLowerCase().includes(kw) ||
+    String(p.spec || '').toLowerCase().includes(kw)
+  );
+}
+
+function renderParts() {
+  const parts = getFilteredParts();
+  if (!parts.length) {
+    els.partsList.innerHTML = '<div class="empty">暂无采购记录</div>';
+    return;
+  }
+
+  els.partsList.innerHTML = parts.map(part => {
+    const usageCount = state.dashboard?.orders?.reduce((count, order) => {
+      if (order.quote?.items?.some(item => item.partId === part.id)) {
+        return count + 1;
+      }
+      return count;
+    }, 0) || 0;
+
+    return `
+      <div class="part-card">
+        <div class="part-main">
+          <h3>
+            ${escapeHtml(part.name)}
+            ${usageCount > 0 ? `<span class="usage-badge">已关联 ${usageCount} 个工单</span>` : ''}
+          </h3>
+          <p class="part-meta">
+            <strong>供应商：</strong>${escapeHtml(part.supplier)}
+            ${part.brand ? `<br><strong>品牌：</strong>${escapeHtml(part.brand)}` : ''}
+            ${part.spec ? `<br><strong>规格：</strong>${escapeHtml(part.spec)}` : ''}
+            <br><strong>更新：</strong>${formatTime(part.updatedAt)}
+          </p>
+          <div class="part-price">${money.format(part.unitCost)}</div>
+        </div>
+        <div class="part-actions">
+          <button class="secondary-btn" data-part-action="edit" data-part-id="${part.id}">编辑</button>
+          <button class="danger-btn" data-part-action="delete" data-part-id="${part.id}">删除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function findPart(id) {
+  return state.dashboard?.parts?.find(p => p.id === id);
+}
+
+async function loadParts() {
+  try {
+    const parts = await request(`/api/parts?keyword=${encodeURIComponent(state.partSearch)}`);
+    if (state.dashboard) {
+      state.dashboard.parts = parts;
+      renderParts();
+    }
+  } catch (error) {
+    console.error('加载零部件失败:', error);
+  }
+}
+
+function partDialog(part = null) {
+  const isEdit = Boolean(part);
+  const title = isEdit ? '编辑采购记录' : '新增采购记录';
+  openDialog(title, `
+    <label class="full">
+      供应商
+      <input name="supplier" required value="${escapeHtml(part?.supplier || '')}" placeholder="如：深圳恒信电子" />
+    </label>
+    <label class="full">
+      零件名称
+      <input name="name" required value="${escapeHtml(part?.name || '')}" placeholder="如：笔记本电池" />
+    </label>
+    <label>
+      品牌
+      <input name="brand" value="${escapeHtml(part?.brand || '')}" placeholder="如：Lenovo" />
+    </label>
+    <label>
+      规格
+      <input name="spec" value="${escapeHtml(part?.spec || '')}" placeholder="如：ThinkPad T14 内置" />
+    </label>
+    <label class="full">
+      单价（成本）
+      <input name="unitCost" type="number" min="0" step="0.01" required value="${part?.unitCost ?? ''}" placeholder="如：260" />
+    </label>
+  `, isEdit ? '保存修改' : '新增', async payload => {
+    if (isEdit) {
+      await request(`/api/parts/${part.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+    } else {
+      await request('/api/parts', { method: 'POST', body: JSON.stringify(payload) });
+    }
+  });
+}
+
+async function deletePartDialog(part) {
+  const detail = await request(`/api/parts/${part.id}`);
+  const usageCount = detail.usageCount || 0;
+
+  let confirmText = `确定要删除「${escapeHtml(part.name)}」吗？`;
+  if (usageCount > 0) {
+    confirmText = `该采购记录已关联 <strong>${usageCount}</strong> 个工单。删除后，已关联的报价明细将保留快照数据不受影响。确定要删除吗？`;
+  }
+
+  openDialog('删除采购记录', `
+    <p class="full">${confirmText}</p>
+    <p class="full" style="color: var(--muted); font-size: 13px;">
+      供应商：${escapeHtml(part.supplier)}<br>
+      单价：${money.format(part.unitCost)}
+    </p>
+  `, '确认删除', async () => {
+    await request(`/api/parts/${part.id}`, { method: 'DELETE' });
+  });
 }
 
 function formValues(form) {
@@ -210,39 +372,229 @@ function diagnosisDialog(order) {
 
 function quoteDialog(order) {
   const items = order.quote?.items?.length ? order.quote.items : [
-    { name: '主要配件', cost: 120, price: 220 },
-    { name: '清洁检测', cost: 30, price: 90 }
+    { name: '主要配件', cost: 120, price: 220, partId: null, source: 'manual', partSnapshot: null }
   ];
-  openDialog(`报价 ${order.orderNo}`, `
-    <div class="quote-lines">
-      ${items.map(item => `
-        <div class="quote-line">
-          <input name="itemName" required value="${escapeHtml(item.name)}" placeholder="项目" />
-          <input name="itemCost" type="number" min="0" required value="${item.cost}" placeholder="成本" />
-          <input name="itemPrice" type="number" min="0" required value="${item.price}" placeholder="报价" />
+  const parts = state.dashboard?.parts || [];
+
+  const buildQuoteLine = (item, index) => {
+    const isLibrary = item.source === 'library' && item.partId;
+    const partOptions = parts.map(p =>
+      `<option value="${p.id}" ${item.partId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} - ${escapeHtml(p.supplier)} (${money.format(p.unitCost)})</option>`
+    ).join('');
+
+    return `
+      <div class="quote-line" data-line-index="${index}">
+        <div class="source-toggle">
+          <label><input type="radio" name="source_${index}" value="manual" ${!isLibrary ? 'checked' : ''} data-source-toggle /> 手动填写</label>
+          <label><input type="radio" name="source_${index}" value="library" ${isLibrary ? 'checked' : ''} data-source-toggle /> 从采购库选取</label>
         </div>
-      `).join('')}
-      <div class="quote-line">
-        <input name="itemName" value="" placeholder="项目" />
-        <input name="itemCost" type="number" min="0" value="" placeholder="成本" />
-        <input name="itemPrice" type="number" min="0" value="" placeholder="报价" />
+
+        <div class="part-select" data-part-select style="${isLibrary ? 'display: block;' : 'display: none;'}">
+          <select name="partId_${index}" data-part-id>
+            <option value="">-- 请选择零部件 --</option>
+            ${partOptions}
+          </select>
+        </div>
+
+        ${item.partSnapshot ? `
+          <div class="part-info" data-part-info>
+            <strong>当前快照：</strong>${escapeHtml(item.partSnapshot.supplier)} · ${escapeHtml(item.partSnapshot.name)}${item.partSnapshot.spec ? ' · ' + escapeHtml(item.partSnapshot.spec) : ''} · 成本 ${money.format(item.partSnapshot.unitCost)}
+            <br><span style="opacity: 0.8;">注：此为报价时的快照数据，不受后续采购记录变更影响</span>
+          </div>
+        ` : ''}
+
+        <input name="itemName" required value="${escapeHtml(item.name)}" placeholder="项目" data-item-name />
+        <input name="itemCost" type="number" min="0" required value="${item.cost}" placeholder="成本" data-item-cost />
+        <input name="itemPrice" type="number" min="0" required value="${item.price}" placeholder="报价" />
+        <input type="hidden" name="itemPartId" value="${item.partId || ''}" data-item-part-id />
+        <input type="hidden" name="itemId" value="${item.id || ''}" />
       </div>
+    `;
+  };
+
+  const linesHtml = items.map((item, i) => buildQuoteLine(item, i)).join('') + `
+    <div class="quote-line" data-line-index="${items.length}">
+      <div class="source-toggle">
+        <label><input type="radio" name="source_${items.length}" value="manual" checked data-source-toggle /> 手动填写</label>
+        <label><input type="radio" name="source_${items.length}" value="library" data-source-toggle /> 从采购库选取</label>
+      </div>
+      <div class="part-select" data-part-select style="display: none;">
+        <select name="partId_${items.length}" data-part-id>
+          <option value="">-- 请选择零部件 --</option>
+          ${parts.map(p => `<option value="${p.id}">${escapeHtml(p.name)} - ${escapeHtml(p.supplier)} (${money.format(p.unitCost)})</option>`).join('')}
+        </select>
+      </div>
+      <input name="itemName" value="" placeholder="项目" data-item-name />
+      <input name="itemCost" type="number" min="0" value="" placeholder="成本" data-item-cost />
+      <input name="itemPrice" type="number" min="0" value="" placeholder="报价" />
+      <input type="hidden" name="itemPartId" value="" data-item-part-id />
+      <input type="hidden" name="itemId" value="" />
     </div>
+  `;
+
+  openDialog(`报价 ${order.orderNo}`, `
+    <div class="quote-lines" data-quote-lines>
+      ${linesHtml}
+    </div>
+    <p class="full" style="color: var(--muted); font-size: 12px; margin: 0;">
+      提示：从采购库选取的零部件会自动带入成本价并保存快照，后续采购记录变更不影响已保存的报价。
+    </p>
   `, '保存报价', async payload => {
     const form = els.actionForm;
-    const names = new FormData(form).getAll('itemName');
-    const costs = new FormData(form).getAll('itemCost');
-    const prices = new FormData(form).getAll('itemPrice');
-    const itemsPayload = names.map((name, index) => ({
-      name,
-      cost: Number(costs[index] || 0),
-      price: Number(prices[index] || 0)
-    })).filter(item => item.name && item.price > 0);
+    const formData = new FormData(form);
+
+    const lineElements = form.querySelectorAll('[data-line-index]');
+    const itemsPayload = [];
+
+    lineElements.forEach((lineEl, index) => {
+      const name = formData.getAll('itemName')[index] || '';
+      const cost = Number(formData.getAll('itemCost')[index] || 0);
+      const price = Number(formData.getAll('itemPrice')[index] || 0);
+      const partId = formData.getAll('itemPartId')[index] || null;
+      const id = formData.getAll('itemId')[index] || null;
+
+      if (name && price > 0) {
+        itemsPayload.push({
+          id,
+          name,
+          cost,
+          price,
+          partId
+        });
+      }
+    });
+
     await request(`/api/workorders/${order.id}/quote`, {
       method: 'POST',
       body: JSON.stringify({ items: itemsPayload })
     });
   });
+
+  setTimeout(() => {
+    const form = els.actionForm;
+    const lineElements = form.querySelectorAll('[data-line-index]');
+
+    lineElements.forEach(lineEl => {
+      const sourceToggles = lineEl.querySelectorAll('[data-source-toggle]');
+      const partSelect = lineEl.querySelector('[data-part-select]');
+      const partIdSelect = lineEl.querySelector('[data-part-id]');
+      const itemName = lineEl.querySelector('[data-item-name]');
+      const itemCost = lineEl.querySelector('[data-item-cost]');
+      const itemPartId = lineEl.querySelector('[data-item-part-id]');
+
+      sourceToggles.forEach(toggle => {
+        toggle.addEventListener('change', () => {
+          const isLibrary = lineEl.querySelector('[data-source-toggle]:checked')?.value === 'library';
+          partSelect.style.display = isLibrary ? 'block' : 'none';
+          if (!isLibrary) {
+            partIdSelect.value = '';
+            itemPartId.value = '';
+          }
+        });
+      });
+
+      partIdSelect.addEventListener('change', () => {
+        const selectedPartId = partIdSelect.value;
+        itemPartId.value = selectedPartId;
+        if (selectedPartId) {
+          const part = parts.find(p => p.id === selectedPartId);
+          if (part) {
+            if (!itemName.value.trim()) {
+              itemName.value = part.name;
+            }
+            if (!itemCost.value || Number(itemCost.value) === 0) {
+              itemCost.value = part.unitCost;
+            }
+          }
+        }
+      });
+    });
+
+    const addNewLine = () => {
+      const linesContainer = form.querySelector('[data-quote-lines]');
+      const currentLines = linesContainer.querySelectorAll('[data-line-index]');
+      const newIndex = currentLines.length;
+
+      const newLine = document.createElement('div');
+      newLine.className = 'quote-line';
+      newLine.setAttribute('data-line-index', newIndex);
+      newLine.innerHTML = `
+        <div class="source-toggle">
+          <label><input type="radio" name="source_${newIndex}" value="manual" checked data-source-toggle /> 手动填写</label>
+          <label><input type="radio" name="source_${newIndex}" value="library" data-source-toggle /> 从采购库选取</label>
+        </div>
+        <div class="part-select" data-part-select style="display: none;">
+          <select name="partId_${newIndex}" data-part-id>
+            <option value="">-- 请选择零部件 --</option>
+            ${parts.map(p => `<option value="${p.id}">${escapeHtml(p.name)} - ${escapeHtml(p.supplier)} (${money.format(p.unitCost)})</option>`).join('')}
+          </select>
+        </div>
+        <input name="itemName" value="" placeholder="项目" data-item-name />
+        <input name="itemCost" type="number" min="0" value="" placeholder="成本" data-item-cost />
+        <input name="itemPrice" type="number" min="0" value="" placeholder="报价" />
+        <input type="hidden" name="itemPartId" value="" data-item-part-id />
+        <input type="hidden" name="itemId" value="" />
+      `;
+
+      linesContainer.appendChild(newLine);
+
+      const newSourceToggles = newLine.querySelectorAll('[data-source-toggle]');
+      const newPartSelect = newLine.querySelector('[data-part-select]');
+      const newPartIdSelect = newLine.querySelector('[data-part-id]');
+      const newItemName = newLine.querySelector('[data-item-name]');
+      const newItemCost = newLine.querySelector('[data-item-cost]');
+      const newItemPartId = newLine.querySelector('[data-item-part-id]');
+
+      newSourceToggles.forEach(toggle => {
+        toggle.addEventListener('change', () => {
+          const isLibrary = newLine.querySelector('[data-source-toggle]:checked')?.value === 'library';
+          newPartSelect.style.display = isLibrary ? 'block' : 'none';
+          if (!isLibrary) {
+            newPartIdSelect.value = '';
+            newItemPartId.value = '';
+          }
+        });
+      });
+
+      newPartIdSelect.addEventListener('change', () => {
+        const selectedPartId = newPartIdSelect.value;
+        newItemPartId.value = selectedPartId;
+        if (selectedPartId) {
+          const part = parts.find(p => p.id === selectedPartId);
+          if (part) {
+            if (!newItemName.value.trim()) {
+              newItemName.value = part.name;
+            }
+            if (!newItemCost.value || Number(newItemCost.value) === 0) {
+              newItemCost.value = part.unitCost;
+            }
+          }
+        }
+      });
+
+      newItemName.addEventListener('input', () => {
+        const allLines = linesContainer.querySelectorAll('[data-line-index]');
+        const lastLine = allLines[allLines.length - 1];
+        const lastName = lastLine.querySelector('[data-item-name]').value.trim();
+        if (lastName && lastLine === newLine) {
+          addNewLine();
+        }
+      });
+    };
+
+    lineElements.forEach(lineEl => {
+      const itemName = lineEl.querySelector('[data-item-name]');
+      itemName.addEventListener('input', () => {
+        const linesContainer = form.querySelector('[data-quote-lines]');
+        const allLines = linesContainer.querySelectorAll('[data-line-index]');
+        const lastLine = allLines[allLines.length - 1];
+        const lastName = lastLine.querySelector('[data-item-name]').value.trim();
+        if (lastName && lastLine === lineEl) {
+          addNewLine();
+        }
+      });
+    });
+  }, 50);
 }
 
 function approveDialog(order) {
@@ -346,6 +698,36 @@ els.orderList.addEventListener('click', handleOrderAction);
 els.actionForm.addEventListener('submit', submitAction);
 els.closeDialogBtn.addEventListener('click', () => els.actionDialog.close());
 els.dialogCancelBtn.addEventListener('click', () => els.actionDialog.close());
+
+els.tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab);
+  });
+});
+
+els.addPartBtn?.addEventListener('click', () => {
+  partDialog();
+});
+
+els.partSearch?.addEventListener('input', event => {
+  state.partSearch = event.target.value;
+  renderParts();
+});
+
+els.partsList?.addEventListener('click', event => {
+  const actionBtn = event.target.closest('button[data-part-action]');
+  if (!actionBtn) return;
+  const partId = actionBtn.dataset.partId;
+  const part = findPart(partId);
+  if (!part) return;
+
+  const action = actionBtn.dataset.partAction;
+  if (action === 'edit') {
+    partDialog(part);
+  } else if (action === 'delete') {
+    deletePartDialog(part);
+  }
+});
 
 loadDashboard().catch(error => {
   els.orderList.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;

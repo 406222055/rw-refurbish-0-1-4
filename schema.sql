@@ -58,16 +58,36 @@ CREATE TABLE quotes (
   CONSTRAINT fk_quotes_work_order FOREIGN KEY (work_order_id) REFERENCES work_orders(id)
 );
 
+CREATE TABLE parts (
+  id VARCHAR(64) PRIMARY KEY,
+  supplier VARCHAR(120) NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  spec VARCHAR(120),
+  brand VARCHAR(80),
+  unit_cost DECIMAL(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_parts_supplier ON parts(supplier);
+CREATE INDEX idx_parts_name ON parts(name);
+
 CREATE TABLE quote_items (
   id VARCHAR(64) PRIMARY KEY,
   quote_id VARCHAR(64) NOT NULL,
+  part_id VARCHAR(64),
+  source VARCHAR(16) NOT NULL DEFAULT 'manual',
   name VARCHAR(120) NOT NULL,
   cost DECIMAL(12, 2) NOT NULL DEFAULT 0,
   price DECIMAL(12, 2) NOT NULL DEFAULT 0,
-  CONSTRAINT fk_quote_items_quote FOREIGN KEY (quote_id) REFERENCES quotes(id)
+  part_snapshot JSON,
+  CONSTRAINT fk_quote_items_quote FOREIGN KEY (quote_id) REFERENCES quotes(id),
+  CONSTRAINT fk_quote_items_part FOREIGN KEY (part_id) REFERENCES parts(id),
+  CONSTRAINT ck_quote_items_source CHECK (source IN ('library', 'manual'))
 );
 
 CREATE INDEX idx_quote_items_quote ON quote_items(quote_id);
+CREATE INDEX idx_quote_items_part ON quote_items(part_id);
 
 CREATE TABLE refurbishment_logs (
   id VARCHAR(64) PRIMARY KEY,
@@ -113,3 +133,10 @@ INSERT INTO devices (id, customer_id, category, brand, model, serial_no, appeara
 INSERT INTO work_orders (id, order_no, customer_id, device_id, status, priority, source) VALUES
   ('wo-demo-001', 'RW20260614001', 'cust-demo-001', 'dev-demo-001', 'refurbishing', 'urgent', '门店回收'),
   ('wo-demo-002', 'RW20260614002', 'cust-demo-002', 'dev-demo-002', 'ready', 'normal', '线上寄修');
+
+INSERT INTO parts (id, supplier, name, spec, brand, unit_cost) VALUES
+  ('part-demo-001', '深圳恒信电子', '笔记本电池', 'ThinkPad T14 内置', 'Lenovo', 260),
+  ('part-demo-002', '深圳恒信电子', '键盘键帽套装', 'ThinkPad 通用', 'Lenovo', 40),
+  ('part-demo-003', '广州锐讯配件', 'iPhone 尾插组件', 'iPhone 13', 'Apple', 90),
+  ('part-demo-004', '广州锐讯配件', 'iPhone 电池', 'iPhone 13 大容量', 'Apple', 140),
+  ('part-demo-005', '上海清洁大师', '屏幕抛光膏', '100g 装', 'TechClean', 30);

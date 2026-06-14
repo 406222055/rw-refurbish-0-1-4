@@ -1,13 +1,75 @@
 {
+  "parts": [
+    {
+      "id": "part-demo-001",
+      "supplier": "??????",
+      "name": "?????",
+      "spec": "ThinkPad T14 ??",
+      "brand": "Lenovo",
+      "unitCost": 999,
+      "createdAt": "2026-06-10T00:00:00.000Z",
+      "updatedAt": "2026-06-14T11:06:55.568Z"
+    },
+    {
+      "id": "part-demo-002",
+      "supplier": "深圳恒信电子",
+      "name": "键盘键帽套装",
+      "spec": "ThinkPad 通用",
+      "brand": "Lenovo",
+      "unitCost": 40,
+      "createdAt": "2026-06-10T00:00:00.000Z",
+      "updatedAt": "2026-06-10T00:00:00.000Z"
+    },
+    {
+      "id": "part-demo-003",
+      "supplier": "广州锐讯配件",
+      "name": "iPhone 尾插组件",
+      "spec": "iPhone 13",
+      "brand": "Apple",
+      "unitCost": 90,
+      "createdAt": "2026-06-11T00:00:00.000Z",
+      "updatedAt": "2026-06-11T00:00:00.000Z"
+    },
+    {
+      "id": "part-demo-004",
+      "supplier": "广州锐讯配件",
+      "name": "iPhone 电池",
+      "spec": "iPhone 13 大容量",
+      "brand": "Apple",
+      "unitCost": 140,
+      "createdAt": "2026-06-11T00:00:00.000Z",
+      "updatedAt": "2026-06-11T00:00:00.000Z"
+    },
+    {
+      "id": "part-demo-005",
+      "supplier": "上海清洁大师",
+      "name": "屏幕抛光膏",
+      "spec": "100g 装",
+      "brand": "TechClean",
+      "unitCost": 30,
+      "createdAt": "2026-06-12T00:00:00.000Z",
+      "updatedAt": "2026-06-12T00:00:00.000Z"
+    },
+    {
+      "id": "part-fd8cbe5d-17b6-4b61-9e05-769c4e85d055",
+      "supplier": "?????",
+      "name": "????",
+      "spec": "????",
+      "brand": "????",
+      "unitCost": 99,
+      "createdAt": "2026-06-14T11:03:22.141Z",
+      "updatedAt": "2026-06-14T11:03:22.141Z"
+    }
+  ],
   "workOrders": [
     {
       "id": "wo-demo-001",
       "orderNo": "RW20260614001",
-      "status": "refurbishing",
+      "status": "quoted",
       "priority": "urgent",
       "source": "门店回收",
       "createdAt": "2026-06-14T09:20:00.000Z",
-      "updatedAt": "2026-06-14T10:50:00.000Z",
+      "updatedAt": "2026-06-14T11:06:38.221Z",
       "customer": {
         "name": "林知远",
         "phone": "13800001111"
@@ -29,20 +91,35 @@
       "quote": {
         "items": [
           {
-            "name": "电池更换",
+            "id": "qi-36fdf8fa-237c-4c95-9055-aaedea8465e8",
+            "partId": "part-demo-001",
+            "source": "library",
+            "name": "笔记本电池",
             "cost": 260,
-            "price": 420
+            "price": 500,
+            "partSnapshot": {
+              "id": "part-demo-001",
+              "supplier": "深圳恒信电子",
+              "name": "笔记本电池",
+              "spec": "ThinkPad T14 内置",
+              "brand": "Lenovo",
+              "unitCost": 260
+            }
           },
           {
-            "name": "键帽与清洁",
-            "cost": 40,
-            "price": 120
+            "id": "qi-fd7f1d49-1ecc-4751-a6e6-73ddd0eeedab",
+            "partId": null,
+            "source": "manual",
+            "name": "?????",
+            "cost": 50,
+            "price": 150,
+            "partSnapshot": null
           }
         ],
-        "costTotal": 300,
-        "priceTotal": 540,
-        "confirmed": true,
-        "confirmedAt": "2026-06-14T10:35:00.000Z"
+        "costTotal": 310,
+        "priceTotal": 650,
+        "confirmed": false,
+        "confirmedAt": null
       },
       "refurbishments": [
         {
@@ -63,7 +140,7 @@
       "priority": "normal",
       "source": "线上寄修",
       "createdAt": "2026-06-13T07:30:00.000Z",
-      "updatedAt": "2026-06-14T08:40:00.000Z",
+      "updatedAt": "2026-06-14T11:06:06.141Z",
       "customer": {
         "name": "唐予",
         "phone": "13900002222"
@@ -80,24 +157,50 @@
         "fault": "屏幕划痕、尾插接触不稳、电池健康度 78%。",
         "result": "更换尾插与电池，外观抛光后可出库。",
         "technician": "周岚",
-        "checkedAt": "2026-06-13T09:10:00.000Z"
+        "checkedAt": "2026-06-14T11:06:06.141Z"
       },
       "quote": {
         "items": [
           {
+            "id": "qi-demo-003",
+            "partId": "part-demo-003",
+            "source": "library",
             "name": "尾插组件",
             "cost": 90,
-            "price": 180
+            "price": 180,
+            "partSnapshot": {
+              "id": "part-demo-003",
+              "supplier": "广州锐讯配件",
+              "name": "iPhone 尾插组件",
+              "spec": "iPhone 13",
+              "brand": "Apple",
+              "unitCost": 90
+            }
           },
           {
+            "id": "qi-demo-004",
+            "partId": "part-demo-004",
+            "source": "library",
             "name": "电池",
             "cost": 140,
-            "price": 260
+            "price": 260,
+            "partSnapshot": {
+              "id": "part-demo-004",
+              "supplier": "广州锐讯配件",
+              "name": "iPhone 电池",
+              "spec": "iPhone 13 大容量",
+              "brand": "Apple",
+              "unitCost": 140
+            }
           },
           {
+            "id": "qi-demo-005",
+            "partId": null,
+            "source": "manual",
             "name": "外观清洁抛光",
             "cost": 30,
-            "price": 90
+            "price": 90,
+            "partSnapshot": null
           }
         ],
         "costTotal": 260,
@@ -120,6 +223,32 @@
         "notes": "屏幕触控、相机、充电、Wi-Fi 和通话测试通过。",
         "checkedAt": "2026-06-14T08:40:00.000Z"
       },
+      "delivery": null
+    },
+    {
+      "id": "wo-727c3319-c594-4af8-881d-8e9ed49414b5",
+      "orderNo": "RW20260614003",
+      "status": "intake",
+      "priority": "normal",
+      "source": "门店回收",
+      "createdAt": "2026-06-14T11:05:41.674Z",
+      "updatedAt": "2026-06-14T11:05:41.674Z",
+      "customer": {
+        "name": "赵启明",
+        "phone": "13700003333"
+      },
+      "device": {
+        "category": "平板电脑",
+        "brand": "Microsoft",
+        "model": "Surface Pro 8",
+        "serialNo": "SP8-2026-0614",
+        "appearance": "B级",
+        "accessories": "键盘盖、充电器"
+      },
+      "diagnosis": null,
+      "quote": null,
+      "refurbishments": [],
+      "qualityCheck": null,
       "delivery": null
     }
   ]
